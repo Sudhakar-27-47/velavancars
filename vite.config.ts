@@ -10,7 +10,21 @@ export default defineConfig({
     tsConfigPaths(),
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     tanstackStart({ server: { entry: "server" } }),
-    nitro(),
+    // Preset is auto-detected: Vercel builds emit .vercel/output, local builds emit a Node server.
+    nitro({
+      routeRules: {
+        "/**": {
+          headers: {
+            "x-content-type-options": "nosniff",
+            "referrer-policy": "strict-origin-when-cross-origin",
+            "x-frame-options": "SAMEORIGIN",
+            "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          },
+        },
+        "/og-image.jpg": { headers: { "cache-control": "public, max-age=604800" } },
+        "/favicon.png": { headers: { "cache-control": "public, max-age=604800" } },
+      },
+    }),
     viteReact(),
     tailwindcss(),
   ],
