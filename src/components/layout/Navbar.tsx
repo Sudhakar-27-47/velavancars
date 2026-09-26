@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Container } from "@/components/ui/container-x";
 import { WhatsAppButton } from "@/components/contact/WhatsAppButton";
 import { MobileNav } from "./MobileNav";
+import { BrandLogo } from "./BrandLogo";
 import { navItems } from "@/data/navigation";
 import { BUSINESS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -28,8 +29,9 @@ export function Navbar() {
       )}
     >
       <Container className="flex h-18 items-center justify-between py-4">
-        <a href="#top" className="flex items-baseline gap-2">
-          <span className="font-display text-xl font-bold tracking-[0.18em] uppercase">
+        <a href="#top" aria-label={`${BUSINESS.name} — back to top`} className="flex items-center">
+          <BrandLogo className="h-11 sm:h-12" />
+          <span className="font-display text-xl font-bold tracking-[0.18em] uppercase m-3">
             {BUSINESS.shortName}
           </span>
           <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />

@@ -23,6 +23,8 @@ export default defineConfig({
         },
         "/og-image.jpg": { headers: { "cache-control": "public, max-age=604800" } },
         "/favicon.png": { headers: { "cache-control": "public, max-age=604800" } },
+        "/apple-touch-icon.png": { headers: { "cache-control": "public, max-age=604800" } },
+        "/icon-512.png": { headers: { "cache-control": "public, max-age=604800" } },
       },
     }),
     viteReact(),

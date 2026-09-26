@@ -35,7 +35,7 @@ export function homeJsonLd() {
         name: BUSINESS.name,
         url: absoluteUrl("/"),
         image: SEO.image,
-        logo: absoluteUrl("/favicon.png"),
+        logo: absoluteUrl("/icon-512.png"),
         description: SEO.description,
         telephone: `+${BUSINESS.whatsapp.number}`,
         priceRange: "₹₹",

@@ -1,4 +1,5 @@
 import { Container } from "@/components/ui/container-x";
+import { BrandLogo } from "./BrandLogo";
 import { BUSINESS } from "@/lib/constants";
 import { navItems } from "@/data/navigation";
 import { createWhatsAppUrl, GENERAL_ENQUIRY_MESSAGE } from "@/lib/whatsapp";
@@ -9,10 +10,8 @@ export function Footer() {
       <Container className="flex flex-col gap-12">
         <div className="flex flex-col justify-between gap-10 md:flex-row">
           <div className="max-w-sm">
-            <p className="font-display text-3xl font-bold tracking-[0.16em] uppercase">
-              {BUSINESS.shortName}
-            </p>
-            <p className="eyebrow mt-3">{BUSINESS.tagline}</p>
+            <BrandLogo tone="dark" className="h-24 sm:h-28" loading="lazy" />
+            <p className="eyebrow mt-5">{BUSINESS.tagline}</p>
             <p className="mt-4 text-sm text-muted-foreground">{BUSINESS.location.label}</p>
           </div>
 
