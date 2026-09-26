@@ -7,7 +7,7 @@ import { WhatsAppButton } from "@/components/contact/WhatsAppButton";
 import { EASE } from "@/animations/transitions";
 import { BUSINESS } from "@/lib/constants";
 import { cars } from "@/data/cars";
-import heroCar from "@/assets/hero-red-car.png";
+import heroCar from "@/assets/hero-red-car.webp";
 
 const firstCar = cars[0];
 const secondCar = cars[1];

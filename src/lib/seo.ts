@@ -89,3 +89,51 @@ export function homeJsonLd() {
     ],
   };
 }
+
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+/** Every <head> tag for the home page, injected into index.html at build (prerender) and in dev. */
+export function renderHeadTags() {
+  const canonical = absoluteUrl("/");
+  const meta: [attr: "name" | "property", key: string, content: string][] = [
+    ["name", "description", SEO.description],
+    ["name", "keywords", SEO.keywords],
+    ["name", "robots", "index, follow, max-image-preview:large"],
+    ["name", "theme-color", "#fdfbfb"],
+    ["name", "format-detection", "telephone=no"],
+    ["name", "geo.region", "IN-TN"],
+    ["name", "geo.placename", BUSINESS.location.label],
+    ["property", "og:site_name", BUSINESS.name],
+    ["property", "og:locale", "en_IN"],
+    ["property", "og:type", "website"],
+    ["property", "og:title", SEO.title],
+    ["property", "og:description", SEO.description],
+    ["property", "og:url", canonical],
+    ["property", "og:image", SEO.image],
+    ["property", "og:image:alt", SEO.imageAlt],
+    ["property", "og:image:width", "1920"],
+    ["property", "og:image:height", "1088"],
+    ["name", "twitter:card", "summary_large_image"],
+    ["name", "twitter:title", SEO.title],
+    ["name", "twitter:description", SEO.description],
+    ["name", "twitter:image", SEO.image],
+    ["name", "twitter:image:alt", SEO.imageAlt],
+  ];
+  // "<" is escaped so JSON content can never close the script tag early.
+  const jsonLd = JSON.stringify(homeJsonLd()).replace(/</g, "\u003c");
+
+  return [
+    `<title>${escapeHtml(SEO.title)}</title>`,
+    ...meta.map(
+      ([attr, key, content]) => `<meta ${attr}="${key}" content="${escapeHtml(content)}" />`,
+    ),
+    `<link rel="canonical" href="${escapeHtml(canonical)}" />`,
+    `<script type="application/ld+json">${jsonLd}</script>`,
+  ].join("\n    ");
+}

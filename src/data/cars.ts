@@ -1,5 +1,5 @@
-import punchImage from "@/assets/tata-punch.jpg";
-import wagonrImage from "@/assets/wagonr.jpg";
+import punchImage from "@/assets/tata-punch.webp";
+import wagonrImage from "@/assets/wagonr.webp";
 import type { Car } from "@/types/car";
 
 export const cars: Car[] = [
