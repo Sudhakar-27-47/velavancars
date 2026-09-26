@@ -3,7 +3,7 @@ export const BUSINESS = {
   shortName: "VELAVAN",
   tagline: "Self Drive Car Rental",
   /** Production origin, no trailing slash. Canonical URLs, Open Graph and JSON-LD derive from it. */
-  siteUrl: "https://velavancars.com",
+  siteUrl: "https://velavancars.vercel.app",
   location: {
     area: "Tirumangalam",
     city: "Madurai",
