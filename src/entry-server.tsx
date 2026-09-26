@@ -3,7 +3,7 @@ import { renderToString } from "react-dom/server";
 import { App } from "./App";
 import { ErrorBoundary } from "@/components/layout/ErrorBoundary";
 
-export { renderHeadTags } from "@/lib/seo";
+export { renderStructuredData } from "@/lib/seo";
 
 /** Renders the page to static HTML for the build-time prerender and hydration. */
 export function render() {

@@ -6,4 +6,4 @@
 - Custom UI primitives in `src/components/ui/` use lowercase-hyphen filenames (`action-button.tsx`, `pill.tsx`) to avoid case collisions with the shadcn files.
 - Dark page bands use the scoped `.theme-dark` semantic token override, preserving component-level token usage and readable alternating themes.
 - The hero carousel owns slide timing, directional transitions and swipe behavior locally while deriving vehicle facts and images from `src/data/cars.ts`.
-- Production HTML is prerendered at build time: `src/entry-server.tsx` renders `App` and the `<head>` tags from `src/lib/seo.ts`, `scripts/prerender.mjs` bakes them into `dist/index.html`, and `src/main.tsx` hydrates it. Keep components render-safe on the server — touch `window`/`document` only inside effects or event handlers.
+- Production HTML is prerendered at build time: SEO meta tags live directly in `index.html`; `src/entry-server.tsx` renders `App` and the JSON-LD from `src/lib/seo.ts`, `scripts/prerender.mjs` bakes both into `dist/index.html`, and `src/main.tsx` hydrates it. Keep components render-safe on the server — touch `window`/`document` only inside effects or event handlers.

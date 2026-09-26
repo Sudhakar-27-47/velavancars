@@ -18,8 +18,8 @@ npm run dev
 
 ## SEO
 
-- Site URL, business facts and contact numbers live in `src/lib/constants.ts`. Update `BUSINESS.siteUrl` to the production domain before deploying — canonical URLs, Open Graph tags, JSON-LD and the sitemap all derive from it.
-- `public/sitemap.xml` and `public/robots.txt` also reference the domain.
+- Site URL, business facts and contact numbers live in `src/lib/constants.ts`. Update `BUSINESS.siteUrl` to the production domain before deploying — JSON-LD structured data derives from it.
+- Title, description, canonical, Open Graph and Twitter tags are written directly in `index.html`; `public/sitemap.xml` and `public/robots.txt` also reference the domain. Update all of them if the domain or pricing changes.
 
 ## Deployment
 
