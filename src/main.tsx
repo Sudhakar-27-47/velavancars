@@ -1,8 +1,12 @@
 import { StrictMode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
+import { inject } from "@vercel/analytics";
 import { App } from "./App";
 import { ErrorBoundary } from "@/components/layout/ErrorBoundary";
 import "./styles.css";
+
+// Vercel Web Analytics: client-only, so it stays out of the server prerender.
+inject();
 
 const container = document.getElementById("root");
 if (!container) throw new Error("Missing #root element");

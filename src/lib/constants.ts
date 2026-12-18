@@ -19,8 +19,8 @@ export const BUSINESS = {
   /** Change this single value to switch the WhatsApp destination number. */
   whatsapp: {
     /** International format, digits only (91 = India country code). */
-    number: "919345256748",
-    displayNumber: "93452 56748",
+    number: "919345265748",
+    displayNumber: "93452 65748",
   },
   /** Additional contact number supplied by the owner. */
   altPhone: "8610511766",
