@@ -33,7 +33,16 @@ export function formatDate(value: string) {
   });
 }
 
-export function enquiryMessage({ carName, name, pickupDate, returnDate }: EnquiryDetails) {
+/** Formats an "HH:MM" time value as e.g. "10:30 am". */
+export function formatTime(value: string) {
+  const match = /^(\d{2}):(\d{2})$/.exec(value);
+  if (!match) return value;
+  const hours = Number(match[1]);
+  const period = hours >= 12 ? "pm" : "am";
+  return `${hours % 12 || 12}:${match[2]} ${period}`;
+}
+
+export function enquiryMessage({ carName, name, pickupDate, pickupTime, returnDate }: EnquiryDetails) {
   return `Hello ${BUSINESS.name} 👋
 
 I would like to enquire about a rental car.
@@ -41,6 +50,7 @@ I would like to enquire about a rental car.
 Car: ${carName}
 Name: ${name}
 Pickup Date: ${formatDate(pickupDate)}
+Pickup Time: ${formatTime(pickupTime)}
 Return Date: ${formatDate(returnDate)}
 
 Please share availability and booking details.`;

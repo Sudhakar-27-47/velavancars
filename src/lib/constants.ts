@@ -19,9 +19,14 @@ export const BUSINESS = {
   /** Change this single value to switch the WhatsApp destination number. */
   whatsapp: {
     /** International format, digits only (91 = India country code). */
-    number: "918610511766",
-    displayNumber: "86105 11766",
+    number: "919345256748",
+    displayNumber: "93452 56748",
   },
   /** Additional contact number supplied by the owner. */
-  altPhone: "9345256748",
+  altPhone: "8610511766",
+  /** Rental price per 24 hours, in rupees. */
+  dailyPrice: 2299,
 } as const;
+
+/** Daily price formatted for display, e.g. "₹2,299". */
+export const DAILY_PRICE_LABEL = `₹${BUSINESS.dailyPrice.toLocaleString("en-IN")}`;

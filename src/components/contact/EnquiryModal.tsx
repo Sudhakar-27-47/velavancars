@@ -10,6 +10,7 @@ import { EASE } from "@/animations/transitions";
 export function EnquiryModal({ car, onClose }: { car: Car | null; onClose: () => void }) {
   const [name, setName] = useState("");
   const [pickupDate, setPickupDate] = useState("");
+  const [pickupTime, setPickupTime] = useState("");
   const [returnDate, setReturnDate] = useState("");
   const [errors, setErrors] = useState<EnquiryErrors>({});
   const ids = useId();
@@ -18,6 +19,7 @@ export function EnquiryModal({ car, onClose }: { car: Car | null; onClose: () =>
     if (!car) return;
     setName("");
     setPickupDate("");
+    setPickupTime("");
     setReturnDate("");
     setErrors({});
   }, [car]);
@@ -42,6 +44,7 @@ export function EnquiryModal({ car, onClose }: { car: Car | null; onClose: () =>
     const nextErrors: EnquiryErrors = {};
     if (!name.trim()) nextErrors.name = "Please enter your name.";
     if (!pickupDate) nextErrors.pickupDate = "Please choose a pickup date.";
+    if (!pickupTime) nextErrors.pickupTime = "Please choose a pickup time.";
     if (!returnDate) nextErrors.returnDate = "Please choose a return date.";
     if (pickupDate && returnDate && returnDate < pickupDate) {
       nextErrors.returnDate = "Return date cannot be before the pickup date.";
@@ -51,7 +54,7 @@ export function EnquiryModal({ car, onClose }: { car: Car | null; onClose: () =>
     if (Object.keys(nextErrors).length > 0) return;
 
     const url = createWhatsAppUrl(
-      enquiryMessage({ carName: car.name, name: name.trim(), pickupDate, returnDate }),
+      enquiryMessage({ carName: car.name, name: name.trim(), pickupDate, pickupTime, returnDate }),
     );
     window.open(url, "_blank", "noopener,noreferrer");
     onClose();
@@ -133,6 +136,22 @@ export function EnquiryModal({ car, onClose }: { car: Car | null; onClose: () =>
                   />
                   {errors.pickupDate ? (
                     <p className="text-xs text-primary">{errors.pickupDate}</p>
+                  ) : null}
+                </div>
+                <div className="flex flex-col gap-2">
+                  <label htmlFor={`${ids}-pickup-time`} className="eyebrow text-[0.65rem]">
+                    Pickup Time
+                  </label>
+                  <input
+                    id={`${ids}-pickup-time`}
+                    type="time"
+                    value={pickupTime}
+                    onChange={(event) => setPickupTime(event.target.value)}
+                    className={fieldClass}
+                    aria-invalid={Boolean(errors.pickupTime)}
+                  />
+                  {errors.pickupTime ? (
+                    <p className="text-xs text-primary">{errors.pickupTime}</p>
                   ) : null}
                 </div>
                 <div className="flex flex-col gap-2">

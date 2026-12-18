@@ -4,6 +4,7 @@ import { PricingCard } from "./PricingCard";
 import { WhatsAppButton } from "@/components/contact/WhatsAppButton";
 import { fadeUp, staggerContainer, staggerItem } from "@/animations/variants";
 import { viewportOnce } from "@/animations/transitions";
+import { DAILY_PRICE_LABEL } from "@/lib/constants";
 
 export function PricingSection() {
   return (
@@ -25,7 +26,7 @@ export function PricingSection() {
           </motion.span>
 
           <motion.p variants={fadeUp} className="display-xl text-primary">
-            ₹2,000
+            {DAILY_PRICE_LABEL}
           </motion.p>
 
           <motion.p

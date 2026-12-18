@@ -5,7 +5,7 @@ import { Container } from "@/components/ui/container-x";
 import { Button, ButtonLink } from "@/components/ui/action-button";
 import { WhatsAppButton } from "@/components/contact/WhatsAppButton";
 import { EASE } from "@/animations/transitions";
-import { BUSINESS } from "@/lib/constants";
+import { BUSINESS, DAILY_PRICE_LABEL } from "@/lib/constants";
 import { cars } from "@/data/cars";
 import heroCar from "@/assets/hero-red-car.webp";
 
@@ -17,7 +17,7 @@ const slides = [
     eyebrow: `Self Drive · ${BUSINESS.location.area}, ${BUSINESS.location.city}`,
     title: "Your Journey, Your Car, Your Way.",
     description: "Clean, well-kept self-drive cars with simple pricing and clear rental terms.",
-    stat: "₹2,000",
+    stat: DAILY_PRICE_LABEL,
     statLabel: "per 24 hours",
     image: heroCar,
     imageAlt: "Red self-drive car",
@@ -27,7 +27,7 @@ const slides = [
     eyebrow: firstCar?.category ?? "Compact SUV",
     title: firstCar?.name ?? "Tata Punch",
     description: "A compact SUV for your self-drive journey from Tirumangalam, Madurai.",
-    stat: `₹${(firstCar?.price ?? 2000).toLocaleString("en-IN")}`,
+    stat: `₹${(firstCar?.price ?? BUSINESS.dailyPrice).toLocaleString("en-IN")}`,
     statLabel: `per ${firstCar?.duration ?? "24 Hours"}`,
     image: firstCar?.image ?? heroCar,
     imageAlt: firstCar?.alt ?? "Tata Punch self-drive car",
@@ -37,7 +37,7 @@ const slides = [
     eyebrow: secondCar?.category ?? "Hatchback",
     title: secondCar?.name ?? "Maruti WagonR",
     description: "A practical hatchback with the same simple daily price and included distance.",
-    stat: `₹${(secondCar?.price ?? 2000).toLocaleString("en-IN")}`,
+    stat: `₹${(secondCar?.price ?? BUSINESS.dailyPrice).toLocaleString("en-IN")}`,
     statLabel: `per ${secondCar?.duration ?? "24 Hours"}`,
     image: secondCar?.image ?? heroCar,
     imageAlt: secondCar?.alt ?? "Maruti WagonR self-drive car",
