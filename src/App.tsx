@@ -16,6 +16,7 @@ import { FAQ } from "@/components/faq/FAQ";
 import { InstagramSection } from "@/components/social/InstagramSection";
 import { LocationSection } from "@/components/contact/LocationSection";
 import { FinalCTA } from "@/components/contact/FinalCTA";
+import { FloatingInstagram } from "@/components/contact/FloatingInstagram";
 import { FloatingWhatsApp } from "@/components/contact/FloatingWhatsApp";
 import { EnquiryModal } from "@/components/contact/EnquiryModal";
 import type { Car } from "@/types/car";
@@ -43,6 +44,7 @@ export function App() {
         <LocationSection />
       </main>
       <Footer />
+      <FloatingInstagram />
       <FloatingWhatsApp />
       <EnquiryModal car={selectedCar} onClose={() => setSelectedCar(null)} />
     </AppMotionConfig>

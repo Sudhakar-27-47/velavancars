@@ -73,6 +73,7 @@
   --destructive-foreground: #ffffff;
   --whatsapp: #0f7f45;
   --whatsapp-foreground: #ffffff;
+  --gradient-instagram: linear-gradient(45deg, #d6402b, #c92a78 50%, #7b35b0);
   --border: #ececec;
   --input: #dcdcdc;
   --ring: #d92b00;

@@ -18,10 +18,6 @@ export const faqs: FaqItemData[] = [
     answer: "An overspeed fine of ₹1,000 applies.",
   },
   {
-    question: "Is the advance payment refundable?",
-    answer: "No. The advance payment is non-refundable.",
-  },
-  {
     question: "What documents are required?",
     answer: "Original Driving License, Aadhaar Card, and a bike with RC book.",
   },
