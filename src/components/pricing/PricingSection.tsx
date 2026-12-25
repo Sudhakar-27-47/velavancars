@@ -1,54 +1,69 @@
 import { motion } from "motion/react";
 import { Container } from "@/components/ui/container-x";
+import { Eyebrow, Panel } from "@/components/ui/decor";
+import { Parallax } from "@/components/ui/parallax";
+import { SplitLink } from "@/components/ui/action-button";
 import { PricingCard } from "./PricingCard";
-import { WhatsAppButton } from "@/components/contact/WhatsAppButton";
+import heroCar from "@/assets/hero-car.webp";
 import { fadeUp, staggerContainer, staggerItem } from "@/animations/variants";
 import { viewportOnce } from "@/animations/transitions";
-import { DAILY_PRICE_LABEL } from "@/lib/constants";
+import { createWhatsAppUrl, GENERAL_ENQUIRY_MESSAGE } from "@/lib/whatsapp";
+import { cars, formatPrice, STARTING_PRICE_LABEL } from "@/data/cars";
 
 export function PricingSection() {
   return (
-    <section className="relative overflow-hidden border-y border-border bg-surface/40 py-24 sm:py-32">
-      <div
-        className="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/12 blur-[130px]"
-        aria-hidden="true"
-      />
-      <Container>
-        <motion.div
-          variants={staggerContainer}
-          initial="hidden"
-          whileInView="show"
-          viewport={viewportOnce}
-          className="flex flex-col items-center gap-10 text-center"
-        >
-          <motion.span variants={staggerItem} className="eyebrow">
-            One Simple Price
-          </motion.span>
+    <section id="pricing">
+      <Panel tone="dark" className="lg:pb-14">
+        {/* The photo overhangs the panel by more than half the parallax distance, so edges never show. */}
+        <Parallax distance={80} className="absolute inset-x-0 -inset-y-14 -z-10">
+          <img
+            src={heroCar}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover object-[72%_50%]"
+          />
+        </Parallax>
+        <div className="absolute inset-0 -z-10 bg-black/60" aria-hidden="true" />
 
-          <motion.p variants={fadeUp} className="display-xl text-primary">
-            {DAILY_PRICE_LABEL}
-          </motion.p>
-
-          <motion.p
-            variants={staggerItem}
-            className="font-display text-sm tracking-[0.34em] text-muted-foreground uppercase"
-          >
-            Per 24 Hours
-          </motion.p>
-
+        <Container>
           <motion.div
             variants={staggerContainer}
-            className="mt-2 grid w-full max-w-2xl gap-5 sm:grid-cols-2"
+            initial="hidden"
+            whileInView="show"
+            viewport={viewportOnce}
+            className="flex flex-col items-center text-center"
           >
-            <PricingCard value="300 KM" label="Included per day" />
-            <PricingCard value="₹10 / KM" label="Extra distance" />
-          </motion.div>
+            <motion.div variants={staggerItem}>
+              <Eyebrow>Simple Daily Pricing</Eyebrow>
+            </motion.div>
+            <motion.h2 variants={fadeUp} className="mt-4">
+              <span className="block text-xl font-semibold sm:text-2xl">From</span>
+              <span className="block font-display text-[clamp(4rem,11vw,8.5rem)] leading-none font-bold">
+                {STARTING_PRICE_LABEL}
+              </span>
+              <span className="mt-3 block text-xl font-semibold sm:text-2xl">per 24 hours</span>
+            </motion.h2>
+            <motion.div variants={staggerItem} className="mt-8">
+              <SplitLink href={createWhatsAppUrl(GENERAL_ENQUIRY_MESSAGE)} external>
+                Check availability
+              </SplitLink>
+            </motion.div>
 
-          <motion.div variants={staggerItem} className="mt-4">
-            <WhatsAppButton label="Check availability" size="lg" />
+            <motion.div
+              variants={staggerContainer}
+              className="mt-16 grid w-full gap-6 border-t border-border pt-8 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-border lg:mt-24 lg:pt-10"
+            >
+              {cars.map((car) => (
+                <PricingCard key={car.id} value={formatPrice(car.price)} label={car.name} />
+              ))}
+            </motion.div>
+            <motion.p variants={staggerItem} className="mt-8">
+              Every car includes 300 KM per day. Extra distance is ₹10 / KM.
+            </motion.p>
           </motion.div>
-        </motion.div>
-      </Container>
+        </Container>
+      </Panel>
     </section>
   );
 }

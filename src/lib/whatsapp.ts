@@ -42,7 +42,13 @@ export function formatTime(value: string) {
   return `${hours % 12 || 12}:${match[2]} ${period}`;
 }
 
-export function enquiryMessage({ carName, name, pickupDate, pickupTime, returnDate }: EnquiryDetails) {
+export function enquiryMessage({
+  carName,
+  name,
+  pickupDate,
+  pickupTime,
+  returnDate,
+}: EnquiryDetails) {
   return `Hello ${BUSINESS.name} 👋
 
 I would like to enquire about a rental car.

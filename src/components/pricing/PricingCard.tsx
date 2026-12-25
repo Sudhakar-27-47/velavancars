@@ -5,10 +5,10 @@ export function PricingCard({ value, label }: { value: string; label: string }) 
   return (
     <motion.div
       variants={staggerItem}
-      className="surface-panel flex flex-col gap-2 px-6 py-7 text-center"
+      className="flex flex-col items-center gap-1 px-3 text-center"
     >
-      <span className="font-display text-2xl font-bold">{value}</span>
-      <span className="eyebrow">{label}</span>
+      <span className="font-display text-2xl font-bold sm:text-3xl">{value}</span>
+      <span className="text-sm text-muted-foreground sm:text-base">{label}</span>
     </motion.div>
   );
 }

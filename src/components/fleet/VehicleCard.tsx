@@ -1,59 +1,63 @@
 import { motion } from "motion/react";
-import { ArrowUpRight } from "lucide-react";
-import { Button } from "@/components/ui/action-button";
+import { MessageCircle } from "lucide-react";
+import { ArrowBadge, Button } from "@/components/ui/action-button";
 import { VehicleImage } from "./VehicleImage";
 import { VehicleDetails } from "./VehicleDetails";
 import { staggerItem } from "@/animations/variants";
+import { formatPrice } from "@/data/cars";
 import type { Car } from "@/types/car";
 
 export function VehicleCard({ car, onEnquire }: { car: Car; onEnquire: (car: Car) => void }) {
   return (
-    <motion.div variants={staggerItem}>
-      <motion.article
-        initial="rest"
-        whileHover="hover"
-        animate="rest"
-        className="surface-panel group overflow-hidden transition-[transform,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:border-primary/35"
-      >
+    <motion.article
+      variants={staggerItem}
+      className="surface-panel group flex flex-col overflow-hidden p-3 transition-colors duration-300 hover:border-primary sm:p-4"
+    >
       <button
         type="button"
         onClick={() => onEnquire(car)}
         aria-label={`Enquire about ${car.name}`}
-        className="block w-full cursor-pointer text-left"
+        className="block w-full cursor-pointer rounded-[1.375rem] text-left"
       >
-        <VehicleImage src={car.image} alt={car.alt} />
+        <VehicleImage src={car.image} alt={car.alt} name={car.name} />
       </button>
 
-      <div className="flex flex-col gap-6 p-6 sm:p-7">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h3 className="display-md">{car.name}</h3>
-            <p className="eyebrow mt-2">{car.category}</p>
-          </div>
-          <ArrowUpRight
-            size={22}
-            aria-hidden="true"
-            className="mt-1 shrink-0 text-muted-foreground transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-primary"
-          />
-        </div>
-
-        <div className="flex items-baseline gap-2">
-          <span className="font-display text-[clamp(2.2rem,5vw,3rem)] font-bold text-primary">
-            ₹{car.price.toLocaleString("en-IN")}
-          </span>
-          <span className="eyebrow">/ {car.duration}</span>
-        </div>
+      <div className="flex flex-1 flex-col px-2 pt-6 pb-3 sm:px-4 sm:pb-4">
+        <p className="w-fit rounded-full bg-surface-2 px-5 py-2.5 font-display text-xs leading-none font-semibold">
+          {car.category}
+        </p>
+        <h3 className="display-md mt-4">{car.name}</h3>
 
         <VehicleDetails car={car} />
 
-        <Button variant="whatsapp" size="full" onClick={() => onEnquire(car)}>
+        <div className="flex items-center justify-between gap-4 border-t border-border pt-5">
+          <p className="text-3xl font-bold">
+            {formatPrice(car.price)}
+            <span className="text-base font-medium text-muted-foreground"> / {car.duration}</span>
+          </p>
+          <button
+            type="button"
+            onClick={() => onEnquire(car)}
+            aria-label={`Check availability of ${car.name}`}
+            className="cursor-pointer rounded-full"
+          >
+            <ArrowBadge className="group-hover:bg-foreground group-hover:text-background" />
+          </button>
+        </div>
+
+        <Button
+          variant="whatsapp"
+          size="full"
+          className="mt-6 cursor-pointer"
+          onClick={() => onEnquire(car)}
+        >
+          <MessageCircle size={18} aria-hidden="true" />
           Enquire on WhatsApp
         </Button>
-        <p className="text-center text-xs text-muted-foreground">
+        <p className="mt-3 text-center text-sm text-muted-foreground">
           Check availability on WhatsApp.
         </p>
       </div>
-      </motion.article>
-    </motion.div>
+    </motion.article>
   );
 }

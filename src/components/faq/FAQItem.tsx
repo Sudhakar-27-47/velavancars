@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
-import { Plus } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { EASE } from "@/animations/transitions";
 
 export function FAQItem({
@@ -16,24 +16,24 @@ export function FAQItem({
   id: string;
 }) {
   return (
-    <div className="border-b border-border">
+    <div className="border-b border-foreground/10 last:border-b-0">
       <h3>
         <button
           type="button"
           onClick={onToggle}
           aria-expanded={open}
-          aria-controls={`${id}-panel`}
-          className="flex w-full items-center justify-between gap-6 py-6 text-left transition-colors duration-200 hover:text-primary"
+          aria-controls={open ? `${id}-panel` : undefined}
+          className="flex w-full items-center justify-between gap-6 py-5 text-left transition-colors duration-200 hover:text-accent-ink"
         >
-          <span className="font-display text-base font-semibold tracking-tight sm:text-lg">
+          <span className="font-display text-lg leading-snug font-semibold tracking-tight sm:text-xl">
             {question}
           </span>
           <motion.span
-            animate={{ rotate: open ? 45 : 0 }}
+            animate={{ rotate: open ? 180 : 0 }}
             transition={{ duration: 0.3, ease: EASE }}
-            className="shrink-0 text-primary"
+            className="shrink-0"
           >
-            <Plus size={20} aria-hidden="true" />
+            <ChevronDown size={22} aria-hidden="true" />
           </motion.span>
         </button>
       </h3>
@@ -48,7 +48,7 @@ export function FAQItem({
             transition={{ duration: 0.35, ease: EASE }}
             className="overflow-hidden"
           >
-            <p className="pb-6 text-sm text-muted-foreground sm:text-base">{answer}</p>
+            <p className="pb-6 text-base text-muted-foreground">{answer}</p>
           </motion.div>
         ) : null}
       </AnimatePresence>

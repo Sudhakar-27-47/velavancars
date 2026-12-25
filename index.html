@@ -2,17 +2,17 @@
 <html lang="en-IN">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 
     <!-- Primary SEO -->
     <title>Velavan Self Drive Car Rental | Self Drive Cars in Tirumangalam, Madurai</title>
     <meta
       name="description"
-      content="Self drive car rental in Tirumangalam, Madurai. Rent a Tata Punch or Maruti WagonR at ₹2,299 per 24 hours with 300 KM per day included. Book on WhatsApp."
+      content="Self drive car rental in Tirumangalam, Madurai. Rent a Tata Punch, Maruti WagonR or Maruti Suzuki Ignis from ₹1,999 per 24 hours with 300 KM per day included. Book on WhatsApp."
     />
     <meta
       name="keywords"
-      content="self drive car rental Madurai, self drive cars Tirumangalam, car rental Tirumangalam, rent a car Madurai, Tata Punch rental Madurai, Maruti WagonR rental Madurai, Velavan self drive"
+      content="self drive car rental Madurai, self drive cars Tirumangalam, car rental Tirumangalam, rent a car Madurai, Tata Punch rental Madurai, Maruti WagonR rental Madurai, Maruti Suzuki Ignis rental Madurai, Velavan self drive"
     />
     <meta name="author" content="Velavan Self Drive Car Rental" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
@@ -33,7 +33,7 @@
     />
     <meta
       property="og:description"
-      content="Self drive car rental in Tirumangalam, Madurai. Rent a Tata Punch or Maruti WagonR at ₹2,299 per 24 hours with 300 KM per day included. Book on WhatsApp."
+      content="Self drive car rental in Tirumangalam, Madurai. Rent a Tata Punch, Maruti WagonR or Maruti Suzuki Ignis from ₹1,999 per 24 hours with 300 KM per day included. Book on WhatsApp."
     />
     <meta property="og:image" content="https://velavancars.vercel.app/og-image.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
@@ -52,7 +52,7 @@
     />
     <meta
       name="twitter:description"
-      content="Self drive car rental in Tirumangalam, Madurai. Rent a Tata Punch or Maruti WagonR at ₹2,299 per 24 hours with 300 KM per day included. Book on WhatsApp."
+      content="Self drive car rental in Tirumangalam, Madurai. Rent a Tata Punch, Maruti WagonR or Maruti Suzuki Ignis from ₹1,999 per 24 hours with 300 KM per day included. Book on WhatsApp."
     />
     <meta name="twitter:image" content="https://velavancars.vercel.app/og-image.jpg" />
     <meta
@@ -63,7 +63,7 @@
     <!-- App / browser -->
     <meta name="application-name" content="Velavan Self Drive" />
     <meta name="apple-mobile-web-app-title" content="Velavan Self Drive" />
-    <meta name="theme-color" content="#fdfbfb" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="format-detection" content="telephone=no" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
@@ -74,15 +74,32 @@
       rel="preload"
       as="image"
       type="image/webp"
-      href="/src/assets/hero-red-car.webp"
+      href="/src/assets/hero-car-mobile.webp"
+      media="(max-width: 767px)"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      href="/src/assets/hero-car.webp"
+      media="(min-width: 768px)"
       fetchpriority="high"
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Loaded without blocking first paint; text shows in the system font until it arrives -->
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Epilogue:wght@600;700&display=swap"
+      media="print"
+      onload="this.media = 'all'"
     />
+    <noscript
+      ><link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Epilogue:wght@600;700&display=swap"
+    /></noscript>
 
     <!-- Structured data (LocalBusiness, cars, FAQ) is generated from src/data at build time -->
     <!--app-structured-data-->

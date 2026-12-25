@@ -6,6 +6,7 @@ export interface Car {
   duration: string;
   includedKm: number;
   extraKmPrice: number;
-  image: string;
+  /** Omit until a real photo exists; the UI shows a "photo coming soon" panel. */
+  image?: string;
   alt: string;
 }

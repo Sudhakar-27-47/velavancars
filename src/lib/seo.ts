@@ -1,10 +1,10 @@
-import { BUSINESS, DAILY_PRICE_LABEL } from "@/lib/constants";
-import { cars } from "@/data/cars";
+import { BUSINESS } from "@/lib/constants";
+import { cars, STARTING_PRICE_LABEL } from "@/data/cars";
 import { faqs } from "@/data/faq";
 
 /** Used by the JSON-LD below; keep the description in sync with the meta tags in index.html. */
 export const SEO = {
-  description: `Self drive car rental in ${BUSINESS.location.label}. Rent a Tata Punch or Maruti WagonR at ${DAILY_PRICE_LABEL} per 24 hours with 300 KM per day included. Book on WhatsApp.`,
+  description: `Self drive car rental in ${BUSINESS.location.label}. Rent a Tata Punch, Maruti WagonR or Maruti Suzuki Ignis from ${STARTING_PRICE_LABEL} per 24 hours with 300 KM per day included. Book on WhatsApp.`,
   image: `${BUSINESS.siteUrl}/og-image.jpg`,
 } as const;
 
@@ -55,7 +55,7 @@ export function homeJsonLd() {
             "@type": "Car",
             name: car.name,
             bodyType: car.category,
-            image: absoluteUrl(car.image),
+            ...(car.image ? { image: absoluteUrl(car.image) } : {}),
           },
         })),
       },

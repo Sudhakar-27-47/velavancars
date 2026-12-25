@@ -1,41 +1,78 @@
 import { motion } from "motion/react";
-import { MapPin } from "lucide-react";
+import { Instagram, MapPin, MessageCircle } from "lucide-react";
 import { Container } from "@/components/ui/container-x";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { ButtonLink } from "@/components/ui/action-button";
-import { WhatsAppButton } from "@/components/contact/WhatsAppButton";
+import { ArrowBadge } from "@/components/ui/action-button";
 import { BUSINESS } from "@/lib/constants";
-import { fadeUp } from "@/animations/variants";
+import { createWhatsAppUrl, GENERAL_ENQUIRY_MESSAGE } from "@/lib/whatsapp";
+import { staggerContainer, staggerItem } from "@/animations/variants";
 import { viewportOnce } from "@/animations/transitions";
+
+const cardClass = "surface-panel flex h-full items-center gap-5 p-6 sm:p-7";
+const iconClass =
+  "flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-surface text-accent-ink";
+
+const channels = [
+  {
+    title: "WhatsApp",
+    detail: BUSINESS.whatsapp.displayNumber,
+    href: createWhatsAppUrl(GENERAL_ENQUIRY_MESSAGE),
+    Icon: MessageCircle,
+  },
+  {
+    title: "Instagram",
+    detail: BUSINESS.instagram.handle,
+    href: BUSINESS.instagram.url,
+    Icon: Instagram,
+  },
+];
 
 export function LocationSection() {
   return (
-    <section className="theme-dark border-y border-border bg-background py-24 text-foreground sm:py-32">
-      <Container className="grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-20">
-        <SectionHeading eyebrow="Location" title="Find Velavan" />
+    <section id="contact" className="py-16 sm:py-20 lg:py-25">
+      <Container className="flex flex-col gap-10 lg:gap-14">
+        <SectionHeading eyebrow="Location" title="Find Velavan" align="center" />
 
-        <motion.div
-          variants={fadeUp}
+        <motion.ul
+          variants={staggerContainer}
           initial="hidden"
           whileInView="show"
           viewport={viewportOnce}
-          className="surface-panel flex flex-col gap-7 p-8"
+          className="grid gap-5 lg:grid-cols-3"
         >
-          <MapPin size={22} className="text-primary" aria-hidden="true" />
-          <address className="flex flex-col gap-1 not-italic">
-            <span className="font-display text-2xl font-bold tracking-tight uppercase">
-              {BUSINESS.location.area}
+          <motion.li variants={staggerItem} className={cardClass}>
+            <span className={iconClass}>
+              <MapPin size={24} aria-hidden="true" />
             </span>
-            <span className="text-muted-foreground">{BUSINESS.location.city}</span>
-            <span className="text-muted-foreground">{BUSINESS.location.state}</span>
-          </address>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <ButtonLink href={BUSINESS.instagram.url} external variant="outline">
-              Open Instagram
-            </ButtonLink>
-            <WhatsAppButton label="WhatsApp Us" />
-          </div>
-        </motion.div>
+            <address className="not-italic">
+              <span className="block font-display text-xl font-semibold">
+                {BUSINESS.location.area}
+              </span>
+              <span className="text-muted-foreground">
+                {BUSINESS.location.city}, {BUSINESS.location.state}
+              </span>
+            </address>
+          </motion.li>
+          {channels.map(({ title, detail, href, Icon }) => (
+            <motion.li key={title} variants={staggerItem}>
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${cardClass} group transition-colors duration-300 hover:border-primary`}
+              >
+                <span className={iconClass}>
+                  <Icon size={24} aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-display text-xl font-semibold">{title}</span>
+                  <span className="block break-words text-muted-foreground">{detail}</span>
+                </span>
+                <ArrowBadge className="hidden sm:flex" />
+              </a>
+            </motion.li>
+          ))}
+        </motion.ul>
       </Container>
     </section>
   );

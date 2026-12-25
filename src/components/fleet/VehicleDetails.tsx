@@ -1,16 +1,24 @@
+import { CalendarClock, MapPinned, Route } from "lucide-react";
 import type { Car } from "@/types/car";
 
 export function VehicleDetails({ car }: { car: Car }) {
+  const specs = [
+    { icon: MapPinned, label: "Included per day", value: `${car.includedKm} KM` },
+    { icon: Route, label: "Extra distance", value: `₹${car.extraKmPrice} / KM` },
+    { icon: CalendarClock, label: "Rental period", value: car.duration },
+  ];
+
   return (
-    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border">
-      <div className="bg-surface-2/70 px-4 py-3.5">
-        <dt className="eyebrow text-[0.6rem]">Included</dt>
-        <dd className="mt-1 font-display text-base font-semibold">{car.includedKm} KM</dd>
-      </div>
-      <div className="bg-surface-2/70 px-4 py-3.5">
-        <dt className="eyebrow text-[0.6rem]">Extra KM</dt>
-        <dd className="mt-1 font-display text-base font-semibold">₹{car.extraKmPrice} / KM</dd>
-      </div>
+    <dl className="my-5 flex flex-col gap-3">
+      {specs.map(({ icon: Icon, label, value }) => (
+        <div key={label} className="flex items-center justify-between gap-4">
+          <dt className="flex items-center gap-3 text-muted-foreground">
+            <Icon size={19} strokeWidth={1.7} className="text-accent-ink" aria-hidden="true" />
+            {label}
+          </dt>
+          <dd className="font-semibold">{value}</dd>
+        </div>
+      ))}
     </dl>
   );
 }

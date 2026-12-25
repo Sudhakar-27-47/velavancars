@@ -2,8 +2,9 @@ import { useState } from "react";
 import { AppMotionConfig } from "@/animations/motionConfig";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { SmoothScroll } from "@/components/layout/SmoothScroll";
+import { AboutSection } from "@/components/about/AboutSection";
 import { Hero } from "@/components/hero/Hero";
-import { QuickStats } from "@/components/hero/QuickStats";
 import { FleetSection } from "@/components/fleet/FleetSection";
 import { RentalHighlights } from "@/components/rental/RentalHighlights";
 import { PricingSection } from "@/components/pricing/PricingSection";
@@ -24,21 +25,22 @@ export function App() {
 
   return (
     <AppMotionConfig>
+      <SmoothScroll />
       <Navbar />
       <main>
         <Hero />
-        <QuickStats />
-        <FleetSection onEnquire={setSelectedCar} />
+        <AboutSection />
         <RentalHighlights />
+        <FleetSection onEnquire={setSelectedCar} />
+        <HowItWorks />
         <PricingSection />
         <RentalRules />
         <Requirements />
         <NoBikeProcedure />
-        <HowItWorks />
         <FAQ />
         <InstagramSection />
-        <LocationSection />
         <FinalCTA />
+        <LocationSection />
       </main>
       <Footer />
       <FloatingWhatsApp />

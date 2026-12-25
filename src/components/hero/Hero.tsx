@@ -1,212 +1,249 @@
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Container } from "@/components/ui/container-x";
-import { Button, ButtonLink } from "@/components/ui/action-button";
-import { WhatsAppButton } from "@/components/contact/WhatsAppButton";
-import { EASE } from "@/animations/transitions";
-import { BUSINESS, DAILY_PRICE_LABEL } from "@/lib/constants";
-import { cars } from "@/data/cars";
-import heroCar from "@/assets/hero-red-car.webp";
+import { SplitLink } from "@/components/ui/action-button";
+import { Eyebrow } from "@/components/ui/decor";
+import { BookingBar } from "./BookingBar";
+import { BUSINESS } from "@/lib/constants";
+import { cars, formatPrice, STARTING_PRICE_LABEL } from "@/data/cars";
+import { carEnquiryMessage, createWhatsAppUrl } from "@/lib/whatsapp";
+import { cn } from "@/lib/utils";
+import heroCar from "@/assets/hero-car.webp";
+import heroCarMobile from "@/assets/hero-car-mobile.webp";
 
-const firstCar = cars[0];
-const secondCar = cars[1];
+interface Slide {
+  eyebrow: string;
+  title: string;
+  pricePrefix?: string;
+  price: string;
+  image: string;
+  mobileImage?: string;
+  cta: { label: string; href: string; external: boolean };
+}
 
-const slides = [
+/** Welcome slide, then one slide for every car that has a photo. */
+const slides: Slide[] = [
   {
-    eyebrow: `Self Drive · ${BUSINESS.location.area}, ${BUSINESS.location.city}`,
-    title: "Your Journey, Your Car, Your Way.",
-    description: "Clean, well-kept self-drive cars with simple pricing and clear rental terms.",
-    stat: DAILY_PRICE_LABEL,
-    statLabel: "per 24 hours",
+    eyebrow: `Self Drive in ${BUSINESS.location.label}`,
+    title: "Your Journey, Your\u00a0Car, Your\u00a0Way.",
+    pricePrefix: "From",
+    price: STARTING_PRICE_LABEL,
     image: heroCar,
-    imageAlt: "Red self-drive car",
-    chips: ["Tata Punch", "Maruti WagonR", "300 KM / Day"],
+    mobileImage: heroCarMobile,
+    cta: { label: "Explore Cars", href: "#fleet", external: false },
   },
-  {
-    eyebrow: firstCar?.category ?? "Compact SUV",
-    title: firstCar?.name ?? "Tata Punch",
-    description: "A compact SUV for your self-drive journey from Tirumangalam, Madurai.",
-    stat: `₹${(firstCar?.price ?? BUSINESS.dailyPrice).toLocaleString("en-IN")}`,
-    statLabel: `per ${firstCar?.duration ?? "24 Hours"}`,
-    image: firstCar?.image ?? heroCar,
-    imageAlt: firstCar?.alt ?? "Tata Punch self-drive car",
-    chips: [`${firstCar?.includedKm ?? 300} KM Included`, `₹${firstCar?.extraKmPrice ?? 10} / Extra KM`],
-  },
-  {
-    eyebrow: secondCar?.category ?? "Hatchback",
-    title: secondCar?.name ?? "Maruti WagonR",
-    description: "A practical hatchback with the same simple daily price and included distance.",
-    stat: `₹${(secondCar?.price ?? BUSINESS.dailyPrice).toLocaleString("en-IN")}`,
-    statLabel: `per ${secondCar?.duration ?? "24 Hours"}`,
-    image: secondCar?.image ?? heroCar,
-    imageAlt: secondCar?.alt ?? "Maruti WagonR self-drive car",
-    chips: [`${secondCar?.includedKm ?? 300} KM Included`, "Check on WhatsApp"],
-  },
-] as const;
+  ...cars.flatMap((car): Slide[] =>
+    car.image
+      ? [
+          {
+            eyebrow: car.category,
+            title: car.name,
+            price: formatPrice(car.price),
+            image: car.image,
+            cta: {
+              label: "Book on WhatsApp",
+              href: createWhatsAppUrl(carEnquiryMessage(car.name)),
+              external: true,
+            },
+          },
+        ]
+      : [],
+  ),
+];
 
-const AUTO_ADVANCE_MS = 6500;
+const AUTO_ADVANCE_MS = 6000;
+const SWIPE_THRESHOLD_PX = 50;
+
+const arrowClass =
+  "flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-white/40 bg-black/30 text-white transition-colors duration-300 hover:border-primary hover:bg-primary";
 
 export function Hero() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [direction, setDirection] = useState(1);
   const [paused, setPaused] = useState(false);
+  // Later slides load after the page does, so they never compete with the first image.
+  const [loadRest, setLoadRest] = useState(false);
   const reduceMotion = useReducedMotion();
 
-  const selectSlide = useCallback((nextIndex: number) => {
-    setActiveIndex((currentIndex) => {
-      setDirection(nextIndex > currentIndex || (currentIndex === slides.length - 1 && nextIndex === 0) ? 1 : -1);
-      return (nextIndex + slides.length) % slides.length;
-    });
+  const step = useCallback((delta: number) => {
+    setActiveIndex((index) => (index + delta + slides.length) % slides.length);
   }, []);
 
-  const nextSlide = useCallback(() => {
-    setDirection(1);
-    setActiveIndex((currentIndex) => (currentIndex + 1) % slides.length);
-  }, []);
-
-  const previousSlide = useCallback(() => {
-    setDirection(-1);
-    setActiveIndex((currentIndex) => (currentIndex - 1 + slides.length) % slides.length);
+  useEffect(() => {
+    const show = () => setLoadRest(true);
+    if (document.readyState === "complete") {
+      show();
+      return;
+    }
+    window.addEventListener("load", show, { once: true });
+    return () => window.removeEventListener("load", show);
   }, []);
 
   useEffect(() => {
     if (paused || reduceMotion) return;
-    const timer = window.setInterval(nextSlide, AUTO_ADVANCE_MS);
+    const timer = window.setInterval(() => step(1), AUTO_ADVANCE_MS);
     return () => window.clearInterval(timer);
-  }, [nextSlide, paused, reduceMotion]);
-
-  const slide = slides[activeIndex] ?? slides[0];
+  }, [step, paused, reduceMotion, activeIndex]);
 
   return (
-    <section
-      id="top"
-      aria-roledescription="carousel"
-      aria-label="Velavan rental highlights"
-      className="relative min-h-[min(900px,100svh)] overflow-hidden pt-24 pb-10 sm:pt-28 sm:pb-14 lg:pt-32"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
-      }}
-    >
+    <section id="top" className="pt-20 lg:pt-24">
       <h1 className="sr-only">
         {BUSINESS.name} — {BUSINESS.tagline} in {BUSINESS.location.label}
       </h1>
-      <div className="pointer-events-none absolute inset-0 -z-10 bg-[image:var(--gradient-hero)]" aria-hidden="true" />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute top-24 right-0 -z-10 select-none font-display text-[22vw] leading-none font-extrabold text-foreground/[0.04]"
+
+      <motion.div
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Velavan rental cars"
+        className="theme-dark relative isolate mx-3 flex h-[calc(100svh-6.5rem)] max-h-[46rem] min-h-[34rem] touch-pan-y flex-col justify-end overflow-hidden rounded-[1.875rem] bg-black text-foreground sm:mx-5 lg:mx-auto lg:max-h-[52rem] lg:w-[calc(100%-6.25rem)] lg:max-w-[100rem] lg:rounded-[2.875rem] xl:h-[calc(100svh-14.5rem)]"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocusCapture={() => setPaused(true)}
+        onBlurCapture={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
+        }}
+        onPanEnd={(_, info) => {
+          if (Math.abs(info.offset.x) < Math.abs(info.offset.y)) return;
+          if (info.offset.x < -SWIPE_THRESHOLD_PX) step(1);
+          if (info.offset.x > SWIPE_THRESHOLD_PX) step(-1);
+        }}
       >
-        {BUSINESS.shortName}
-      </span>
-
-      <Container className="flex min-h-[calc(min(900px,100svh)-8rem)] flex-col justify-between gap-7">
-        <div className="relative grid flex-1 items-center gap-6 lg:grid-cols-[0.92fr_1.25fr] lg:gap-10">
-          <AnimatePresence mode="wait" custom={direction} initial={false}>
-            <motion.div
-              key={`copy-${activeIndex}`}
-              custom={direction}
-              initial={{ opacity: 0, x: reduceMotion ? 0 : direction * 44 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: reduceMotion ? 0 : direction * -30 }}
-              transition={{ duration: reduceMotion ? 0 : 0.55, ease: EASE }}
-              className="z-10 flex flex-col items-start gap-3.5 sm:gap-5"
-            >
-              <span className="eyebrow">{slide.eyebrow}</span>
-              <h2 className="display-xl max-w-2xl text-balance">{slide.title}</h2>
-              <p className="max-w-md text-base text-muted-foreground sm:text-lg">{slide.description}</p>
-              <div className="grid w-full grid-cols-2 gap-2.5 pt-1 sm:flex sm:w-auto sm:gap-3">
-                <ButtonLink href="#fleet" size="md" className="px-4 sm:h-14 sm:px-9 sm:text-base">
-                  Explore Cars
-                  <ArrowRight size={17} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />
-                </ButtonLink>
-                <WhatsAppButton label="WhatsApp" size="md" className="px-4 sm:h-14 sm:px-9 sm:text-base" />
-              </div>
-            </motion.div>
-          </AnimatePresence>
-
-          <motion.div
-            className="relative flex min-h-[220px] touch-pan-y items-center justify-center sm:min-h-[350px] lg:min-h-[510px]"
-            drag={reduceMotion ? false : "x"}
-            dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={0.16}
-            onDragEnd={(_, info) => {
-              if (info.offset.x < -70) nextSlide();
-              if (info.offset.x > 70) previousSlide();
-            }}
-          >
-            <AnimatePresence mode="popLayout" custom={direction} initial={false}>
-              <motion.img
-                key={slide.image}
-                src={slide.image}
-                alt={slide.imageAlt}
-                width={1600}
-                height={1008}
-                fetchPriority={activeIndex === 0 ? "high" : "auto"}
-                initial={{ opacity: 0, x: reduceMotion ? 0 : direction * 110, scale: 0.97 }}
-                animate={{ opacity: 1, x: 0, scale: 1 }}
-                exit={{ opacity: 0, x: reduceMotion ? 0 : direction * -90, scale: 0.98 }}
-                transition={{ duration: reduceMotion ? 0 : 0.7, ease: EASE }}
-                className="pointer-events-none absolute max-h-[235px] w-full select-none object-contain drop-shadow-[0_38px_38px_oklch(0.4_0.1_25/0.24)] sm:max-h-[400px] lg:max-h-[560px]"
-              />
-            </AnimatePresence>
-
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={`price-${activeIndex}`}
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: reduceMotion ? 0 : 0.4, ease: EASE, delay: reduceMotion ? 0 : 0.2 }}
-                className="absolute top-0 left-0 z-20 rounded-xl border border-border bg-card/90 px-3 py-2.5 shadow-[var(--shadow-elevate)] backdrop-blur sm:top-5 sm:px-5 sm:py-4"
+        <div className="absolute inset-0 -z-10" aria-hidden="true">
+          {slides.map((slide, index) => {
+            const isWelcome = index === 0;
+            if (!isWelcome && !loadRest) return null;
+            return (
+              <picture
+                key={slide.title}
+                className={cn(
+                  "absolute transition-[opacity,scale,translate] duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                  // Car photos sit clear of the copy: above it on phones, to its right on desktop.
+                  isWelcome
+                    ? "inset-x-0 top-0 h-[66%] mask-b-from-70% md:h-full md:mask-b-from-100%"
+                    : "inset-x-0 top-0 h-[57%] mask-b-from-80% sm:h-[68%] sm:mask-b-from-70% lg:inset-y-0 lg:left-[24%] lg:h-full lg:mask-b-from-100% lg:mask-l-from-65%",
+                  index === activeIndex
+                    ? "opacity-100"
+                    : "translate-x-10 scale-105 opacity-0 motion-reduce:translate-x-0 motion-reduce:scale-100",
+                )}
               >
-                <p className="font-display text-2xl font-bold sm:text-3xl">{slide.stat}</p>
-                <p className="text-xs text-muted-foreground">{slide.statLabel}</p>
-              </motion.div>
-            </AnimatePresence>
-
-            <ul className="absolute right-0 bottom-0 z-20 flex max-w-full flex-wrap justify-end gap-2">
-              {slide.chips.map((chip) => (
-                <li key={chip} className="rounded-full border border-primary/40 bg-background/80 px-3 py-1.5 text-xs font-medium text-primary backdrop-blur sm:px-4 sm:text-sm">
-                  {chip}
-                </li>
-              ))}
-            </ul>
-          </motion.div>
+                {slide.mobileImage ? (
+                  <source media="(max-width: 767px)" srcSet={slide.mobileImage} />
+                ) : null}
+                <img
+                  src={slide.image}
+                  alt=""
+                  draggable={false}
+                  fetchPriority={isWelcome ? "high" : "low"}
+                  decoding="async"
+                  className={cn(
+                    "h-full w-full object-cover",
+                    isWelcome && "animate-hero-drift origin-[70%_60%]",
+                  )}
+                />
+              </picture>
+            );
+          })}
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent lg:bg-gradient-to-r lg:from-black/70 lg:via-black/10" />
         </div>
 
-        <div className="flex items-center justify-between gap-4 border-t border-border pt-5">
-          <div className="flex items-center gap-2" role="tablist" aria-label="Choose a slide">
-            {slides.map((item, index) => (
-              <Button
-                key={item.title}
-                type="button"
-                variant="ghost"
-                size="sm"
-                role="tab"
-                aria-selected={activeIndex === index}
-                aria-label={`Show slide ${index + 1}: ${item.title}`}
-                onClick={() => selectSlide(index)}
-                className={`h-9 min-w-9 px-3 ${activeIndex === index ? "bg-primary text-primary-foreground" : "border border-border"}`}
+        <div className="flex flex-col gap-7 p-6 sm:p-10 lg:h-full lg:justify-between lg:p-14">
+          {/* All copies share one grid cell, so the layout never shifts between slides. */}
+          <div className="grid items-end lg:flex-1 lg:items-center">
+            {slides.map((slide, index) => (
+              <div
+                key={slide.title}
+                role="group"
+                aria-roledescription="slide"
+                aria-label={`${index + 1} of ${slides.length}`}
+                inert={index !== activeIndex}
+                className={cn(
+                  "col-start-1 row-start-1 flex max-w-xl flex-col items-start lg:max-w-sm xl:max-w-xl gap-4 transition-[opacity,translate] duration-700 lg:gap-5",
+                  index === activeIndex ? "opacity-100" : "translate-y-6 opacity-0",
+                )}
               >
-                {String(index + 1).padStart(2, "0")}
-              </Button>
+                <Eyebrow>{slide.eyebrow}</Eyebrow>
+                <h2 className="display-xl">{slide.title}</h2>
+                <p className="text-lg font-medium">
+                  {slide.pricePrefix ? `${slide.pricePrefix} ` : null}
+                  <span className="text-3xl font-bold">{slide.price}</span> / 24 Hours
+                </p>
+                <SplitLink href={slide.cta.href} external={slide.cta.external} className="mt-1">
+                  {slide.cta.label}
+                </SplitLink>
+              </div>
             ))}
           </div>
 
-          <div className="flex items-center gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={previousSlide} aria-label="Previous slide" className="h-11 w-11 px-0">
-              <ArrowLeft size={18} aria-hidden="true" />
-            </Button>
-            <Button type="button" variant="primary" size="sm" onClick={nextSlide} aria-label="Next slide" className="h-11 w-11 px-0">
-              <ArrowRight size={18} aria-hidden="true" />
-            </Button>
+          {/* On phones the controls sit left, clear of the floating WhatsApp button. */}
+          <div className="flex items-center justify-between gap-4 max-sm:flex-row-reverse max-sm:justify-end">
+            <div className="flex gap-1 sm:gap-3" role="group" aria-label="Choose a slide">
+              {slides.map((slide, index) => {
+                const active = index === activeIndex;
+                return (
+                  <button
+                    key={slide.title}
+                    type="button"
+                    aria-current={active}
+                    aria-label={`Show slide ${index + 1}: ${slide.title}`}
+                    onClick={() => setActiveIndex(index)}
+                    className="flex h-11 cursor-pointer items-center justify-center max-sm:px-1.5 sm:h-auto"
+                  >
+                    <span
+                      className={cn(
+                        "h-2 rounded-full transition-all duration-300 sm:hidden",
+                        active ? "w-7 bg-accent-ink" : "w-2 bg-white/60",
+                      )}
+                    />
+                    <span
+                      className={cn(
+                        "hidden h-16 w-24 overflow-hidden rounded-2xl border-2 bg-surface-2 transition-[border-color,opacity] duration-300 sm:block lg:h-20 lg:w-32",
+                        active
+                          ? "border-accent-ink"
+                          : "border-white/30 opacity-70 hover:opacity-100",
+                      )}
+                    >
+                      {loadRest ? (
+                        <img
+                          src={slide.image}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          draggable={false}
+                          className={cn(
+                            "h-full w-full object-cover",
+                            index === 0 && "object-[78%_50%]",
+                          )}
+                        />
+                      ) : null}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="flex gap-2.5">
+              <button
+                type="button"
+                onClick={() => step(-1)}
+                aria-label="Previous slide"
+                className={arrowClass}
+              >
+                <ArrowLeft size={20} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => step(1)}
+                aria-label="Next slide"
+                className={arrowClass}
+              >
+                <ArrowRight size={20} aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
+      </motion.div>
 
-        <p className="sr-only" aria-live="polite">Slide {activeIndex + 1} of {slides.length}: {slide.title}</p>
+      <Container className="mt-5">
+        <BookingBar />
       </Container>
     </section>
   );

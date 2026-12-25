@@ -1,188 +1,157 @@
 import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef } from "react";
 import { Button } from "@/components/ui/action-button";
-import { createWhatsAppUrl, enquiryMessage } from "@/lib/whatsapp";
+import { Eyebrow } from "@/components/ui/decor";
+import { useEnquiryForm, type EnquiryField } from "@/hooks/useEnquiryForm";
+import { cn } from "@/lib/utils";
 import type { Car } from "@/types/car";
-import type { EnquiryErrors } from "@/types/enquiry";
 import { EASE } from "@/animations/transitions";
 
+const fields: { name: EnquiryField; label: string; type: string; wide?: boolean }[] = [
+  { name: "name", label: "Your Name", type: "text", wide: true },
+  { name: "pickupDate", label: "Pickup Date", type: "date" },
+  { name: "pickupTime", label: "Pickup Time", type: "time" },
+  { name: "returnDate", label: "Return Date", type: "date", wide: true },
+];
+
 export function EnquiryModal({ car, onClose }: { car: Car | null; onClose: () => void }) {
-  const [name, setName] = useState("");
-  const [pickupDate, setPickupDate] = useState("");
-  const [pickupTime, setPickupTime] = useState("");
-  const [returnDate, setReturnDate] = useState("");
-  const [errors, setErrors] = useState<EnquiryErrors>({});
-  const ids = useId();
+  return (
+    <AnimatePresence>
+      {car ? <EnquiryDialog key={car.id} car={car} onClose={onClose} /> : null}
+    </AnimatePresence>
+  );
+}
+
+/** Mounted once per opening, so the form always starts empty. */
+function EnquiryDialog({ car, onClose }: { car: Car; onClose: () => void }) {
+  const { values, errors, today, setField, submit } = useEnquiryForm();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const id = useId();
 
   useEffect(() => {
-    if (!car) return;
-    setName("");
-    setPickupDate("");
-    setPickupTime("");
-    setReturnDate("");
-    setErrors({});
-  }, [car]);
+    const opener = document.activeElement;
+    dialogRef.current?.querySelector("input")?.focus({ preventScroll: true });
+    return () => {
+      if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+    };
+  }, []);
 
   useEffect(() => {
-    if (!car) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = dialogRef.current?.querySelectorAll<HTMLElement>("button, input");
+      const first = focusable?.[0];
+      const last = focusable?.[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
     };
     document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [car, onClose]);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    if (!car) return;
-
-    const nextErrors: EnquiryErrors = {};
-    if (!name.trim()) nextErrors.name = "Please enter your name.";
-    if (!pickupDate) nextErrors.pickupDate = "Please choose a pickup date.";
-    if (!pickupTime) nextErrors.pickupTime = "Please choose a pickup time.";
-    if (!returnDate) nextErrors.returnDate = "Please choose a return date.";
-    if (pickupDate && returnDate && returnDate < pickupDate) {
-      nextErrors.returnDate = "Return date cannot be before the pickup date.";
-    }
-
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
-
-    const url = createWhatsAppUrl(
-      enquiryMessage({ carName: car.name, name: name.trim(), pickupDate, pickupTime, returnDate }),
-    );
-    window.open(url, "_blank", "noopener,noreferrer");
-    onClose();
+    const invalid = submit(car.name);
+    if (invalid) document.getElementById(`${id}-${invalid}`)?.focus();
+    else onClose();
   }
 
-  const fieldClass =
-    "h-12 w-full rounded-xl border border-input bg-background/70 px-4 text-sm text-foreground outline-none transition-colors duration-200 placeholder:text-muted-foreground/70 focus:border-primary/70";
-
   return (
-    <AnimatePresence>
-      {car ? (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.25, ease: EASE }}
-          className="fixed inset-0 z-50 flex items-end justify-center bg-background/80 p-4 backdrop-blur-md sm:items-center"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) onClose();
-          }}
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25, ease: EASE }}
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/70 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:items-center"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <motion.div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={`${id}-title`}
+        data-lenis-prevent
+        initial={{ opacity: 0, y: 32 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 20 }}
+        transition={{ duration: 0.35, ease: EASE }}
+        className="surface-panel relative max-h-[calc(100svh-1.5rem)] w-full max-w-lg overflow-y-auto overscroll-contain p-6 shadow-[var(--shadow-elevate)] sm:p-9"
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close enquiry form"
+          className="absolute top-5 right-5 flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors duration-300 hover:bg-foreground"
         >
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={`${ids}-title`}
-            initial={{ opacity: 0, y: 32, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.98 }}
-            transition={{ duration: 0.35, ease: EASE }}
-            className="surface-panel relative w-full max-w-md p-6 shadow-[var(--shadow-elevate)] sm:p-8"
-          >
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close enquiry form"
-              className="absolute top-4 right-4 rounded-full border border-border p-2 text-muted-foreground transition-colors duration-200 hover:text-foreground"
-            >
-              <X size={16} aria-hidden="true" />
-            </button>
+          <X size={20} aria-hidden="true" />
+        </button>
 
-            <p className="eyebrow">Enquire about</p>
-            <h3 id={`${ids}-title`} className="display-md mt-2 text-foreground">
-              {car.name}
-            </h3>
-            <p className="mt-3 text-sm text-muted-foreground">
-              We'll open WhatsApp with your details so we can confirm availability.
-            </p>
+        <Eyebrow>Enquire about</Eyebrow>
+        <h2 id={`${id}-title`} className="display-md mt-2 pr-14">
+          {car.name}
+        </h2>
+        <p className="mt-2 text-base text-muted-foreground">
+          We'll open WhatsApp with your details so we can confirm availability.
+        </p>
 
-            <form onSubmit={handleSubmit} noValidate className="mt-7 flex flex-col gap-5">
-              <div className="flex flex-col gap-2">
-                <label htmlFor={`${ids}-name`} className="eyebrow text-[0.65rem]">
-                  Your Name
+        <form onSubmit={handleSubmit} noValidate className="mt-6 grid gap-5 sm:grid-cols-2">
+          {fields.map(({ name, label, type, wide }) => {
+            const error = errors[name];
+            const min =
+              name === "pickupDate"
+                ? today
+                : name === "returnDate"
+                  ? values.pickupDate || today
+                  : undefined;
+            return (
+              <div
+                key={name}
+                className={cn("flex min-w-0 flex-col gap-2", wide && "sm:col-span-2")}
+              >
+                <label htmlFor={`${id}-${name}`} className="font-display font-semibold">
+                  {label}
                 </label>
                 <input
-                  id={`${ids}-name`}
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  placeholder="Enter your name"
-                  className={fieldClass}
-                  aria-invalid={Boolean(errors.name)}
+                  id={`${id}-${name}`}
+                  type={type}
+                  value={values[name]}
+                  min={min}
+                  placeholder={name === "name" ? "Enter your name" : undefined}
+                  autoComplete={name === "name" ? "name" : "off"}
+                  onChange={(event) => setField(name, event.target.value)}
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? `${id}-${name}-error` : undefined}
+                  className="h-13 w-full min-w-0 rounded-full border border-input bg-background px-5 text-base transition-colors duration-200 placeholder:text-muted-foreground focus:border-primary"
                 />
-                {errors.name ? (
-                  <p className="text-xs text-primary">{errors.name}</p>
+                {error ? (
+                  <p id={`${id}-${name}-error`} className="text-sm text-destructive">
+                    {error}
+                  </p>
                 ) : null}
               </div>
+            );
+          })}
 
-              <div className="grid gap-5 sm:grid-cols-2">
-                <div className="flex flex-col gap-2">
-                  <label htmlFor={`${ids}-pickup`} className="eyebrow text-[0.65rem]">
-                    Pickup Date
-                  </label>
-                  <input
-                    id={`${ids}-pickup`}
-                    type="date"
-                    value={pickupDate}
-                    onChange={(event) => setPickupDate(event.target.value)}
-                    className={fieldClass}
-                    aria-invalid={Boolean(errors.pickupDate)}
-                  />
-                  {errors.pickupDate ? (
-                    <p className="text-xs text-primary">{errors.pickupDate}</p>
-                  ) : null}
-                </div>
-                <div className="flex flex-col gap-2">
-                  <label htmlFor={`${ids}-pickup-time`} className="eyebrow text-[0.65rem]">
-                    Pickup Time
-                  </label>
-                  <input
-                    id={`${ids}-pickup-time`}
-                    type="time"
-                    value={pickupTime}
-                    onChange={(event) => setPickupTime(event.target.value)}
-                    className={fieldClass}
-                    aria-invalid={Boolean(errors.pickupTime)}
-                  />
-                  {errors.pickupTime ? (
-                    <p className="text-xs text-primary">{errors.pickupTime}</p>
-                  ) : null}
-                </div>
-                <div className="flex flex-col gap-2">
-                  <label htmlFor={`${ids}-return`} className="eyebrow text-[0.65rem]">
-                    Return Date
-                  </label>
-                  <input
-                    id={`${ids}-return`}
-                    type="date"
-                    value={returnDate}
-                    min={pickupDate || undefined}
-                    onChange={(event) => setReturnDate(event.target.value)}
-                    className={fieldClass}
-                    aria-invalid={Boolean(errors.returnDate)}
-                  />
-                  {errors.returnDate ? (
-                    <p className="text-xs text-primary">{errors.returnDate}</p>
-                  ) : null}
-                </div>
-              </div>
-
-              <Button type="submit" variant="whatsapp" size="full">
-                Continue to WhatsApp
-              </Button>
-              <p className="text-center text-xs text-muted-foreground">
-                Nothing is stored. This only opens a pre-filled WhatsApp message.
-              </p>
-            </form>
-          </motion.div>
-        </motion.div>
-      ) : null}
-    </AnimatePresence>
+          <Button type="submit" variant="whatsapp" size="full" className="sm:col-span-2">
+            Continue to WhatsApp
+          </Button>
+          <p className="text-center text-sm text-muted-foreground sm:col-span-2">
+            Nothing is stored. This only opens a pre-filled WhatsApp message.
+          </p>
+        </form>
+      </motion.div>
+    </motion.div>
   );
 }

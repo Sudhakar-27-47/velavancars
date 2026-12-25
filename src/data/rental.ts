@@ -1,8 +1,8 @@
-import { DAILY_PRICE_LABEL } from "@/lib/constants";
+import { STARTING_PRICE_LABEL } from "@/data/cars";
 import type { Highlight } from "@/types/common";
 
 export const quickStats = [
-  { value: DAILY_PRICE_LABEL, label: "Per 24 Hours" },
+  { value: STARTING_PRICE_LABEL, label: "Onwards / 24 Hours" },
   { value: "300 KM", label: "Per Day" },
   { value: "₹10/KM", label: "Extra Distance" },
   { value: "100 KM/H", label: "Speed Limit" },

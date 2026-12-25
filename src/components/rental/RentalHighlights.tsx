@@ -1,40 +1,46 @@
 import { motion } from "motion/react";
+import { CalendarClock, Gauge, MapPinned, Route, ShieldAlert } from "lucide-react";
 import { Container } from "@/components/ui/container-x";
+import { Panel } from "@/components/ui/decor";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { rentalHighlights } from "@/data/rental";
 import { staggerContainer, staggerItem } from "@/animations/variants";
-import { viewportOnce } from "@/animations/transitions";
+
+const icons = [CalendarClock, MapPinned, Route, Gauge, ShieldAlert];
 
 export function RentalHighlights() {
   return (
-    <section id="rental-info" className="theme-dark bg-background py-24 text-foreground sm:py-32">
-      <Container className="flex flex-col gap-14">
-        <SectionHeading eyebrow="What's Included" title="The Rental, Simplified." />
+    <section id="rental-info">
+      <Panel tone="blush">
+        <Container className="flex flex-col gap-12">
+          <SectionHeading align="center" eyebrow="What's Included" title="The rental, simplified" />
 
-        <motion.div
-          variants={staggerContainer}
-          initial="hidden"
-          whileInView="show"
-          viewport={viewportOnce}
-          className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5"
-        >
-          {rentalHighlights.map((item) => (
-            <motion.article
-              key={item.index}
-              variants={staggerItem}
-              className="surface-panel flex flex-col gap-5 p-6 transition-[transform,border-color] duration-300 hover:-translate-y-1.5 hover:border-primary/45"
-            >
-              <span className="font-display text-xs tracking-[0.3em] text-primary">
-                {item.index}
-              </span>
-              <h3 className="font-display text-2xl font-bold tracking-tight uppercase">
-                {item.value}
-              </h3>
-              <p className="text-sm text-muted-foreground">{item.description}</p>
-            </motion.article>
-          ))}
-        </motion.div>
-      </Container>
+          <motion.div
+            variants={staggerContainer}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, amount: 0.1 }}
+            className="flex flex-wrap justify-center gap-5"
+          >
+            {rentalHighlights.map((item, index) => {
+              const Icon = icons[index] ?? Gauge;
+              return (
+                <motion.article
+                  key={item.index}
+                  variants={staggerItem}
+                  className="surface-panel group flex w-full flex-col p-6 transition-colors duration-300 hover:border-primary sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.875rem)] xl:w-[calc(20%-1rem)]"
+                >
+                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-surface text-accent-ink transition-colors duration-300 group-hover:bg-primary group-hover:text-primary-foreground">
+                    <Icon size={30} strokeWidth={1.6} aria-hidden="true" />
+                  </span>
+                  <h3 className="mt-7 text-2xl font-semibold">{item.value}</h3>
+                  <p className="mt-2 text-muted-foreground">{item.description}</p>
+                </motion.article>
+              );
+            })}
+          </motion.div>
+        </Container>
+      </Panel>
     </section>
   );
 }

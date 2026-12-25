@@ -1,71 +1,74 @@
-import { motion, useMotionValueEvent, useScroll } from "motion/react";
+import { motion, useMotionValueEvent, useScroll, useSpring } from "motion/react";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import { Container } from "@/components/ui/container-x";
-import { WhatsAppButton } from "@/components/contact/WhatsAppButton";
+import { SplitLink } from "@/components/ui/action-button";
 import { MobileNav } from "./MobileNav";
 import { BrandLogo } from "./BrandLogo";
 import { navItems } from "@/data/navigation";
 import { BUSINESS } from "@/lib/constants";
+import { createWhatsAppUrl, GENERAL_ENQUIRY_MESSAGE } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const { scrollY } = useScroll();
+  const { scrollY, scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.3 });
 
   useMotionValueEvent(scrollY, "change", (value) => setScrolled(value > 24));
 
   return (
-    <motion.header
-      initial={{ y: -70, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+    <header
       className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-colors duration-500",
-        scrolled || open
-          ? "border-b border-border bg-background/75 backdrop-blur-xl"
-          : "border-b border-transparent bg-transparent",
+        "fixed inset-x-0 top-0 z-50 bg-background transition-shadow duration-300",
+        (scrolled || open) && "shadow-[0_10px_30px_-18px_rgb(4_4_1/0.35)]",
       )}
     >
-      <Container className="flex h-18 items-center justify-between py-4">
-        <a href="#top" aria-label={`${BUSINESS.name} — back to top`} className="flex items-center">
-          <BrandLogo className="h-11 sm:h-12" />
-          <span className="font-display text-xl font-bold tracking-[0.18em] uppercase m-3">
-            {BUSINESS.shortName}
-          </span>
-          <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
+      <Container className="flex h-20 items-center justify-between gap-6 lg:h-24">
+        <a href="#top" aria-label={`${BUSINESS.name}, back to top`} className="shrink-0">
+          <BrandLogo className="h-14 lg:h-18" />
         </a>
 
-        <nav className="hidden items-center gap-9 md:flex" aria-label="Primary">
+        <nav className="hidden items-center xl:flex" aria-label="Primary">
           {navItems.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="relative font-display text-[0.75rem] font-medium tracking-[0.18em] text-muted-foreground uppercase transition-colors duration-200 after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-full after:origin-right after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 hover:text-foreground hover:after:origin-left hover:after:scale-x-100"
+              className="px-4 py-3.5 font-semibold text-foreground transition-colors duration-200 hover:text-accent-ink"
             >
               {item.label}
             </a>
           ))}
         </nav>
 
-        <div className="hidden md:block">
-          <WhatsAppButton label="WhatsApp" size="sm" />
-        </div>
+        <SplitLink
+          href={createWhatsAppUrl(GENERAL_ENQUIRY_MESSAGE)}
+          external
+          className="hidden xl:inline-flex"
+        >
+          Book on WhatsApp
+        </SplitLink>
 
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
-          aria-controls="mobile-menu"
-          className="rounded-full border border-border p-2.5 text-foreground md:hidden"
+          aria-controls={open ? "mobile-menu" : undefined}
+          className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground xl:hidden"
         >
-          {open ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+          {open ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
         </button>
       </Container>
 
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleX: progress }}
+        className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-primary"
+      />
+
       <MobileNav open={open} onClose={() => setOpen(false)} />
-    </motion.header>
+    </header>
   );
 }

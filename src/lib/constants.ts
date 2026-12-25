@@ -24,9 +24,4 @@ export const BUSINESS = {
   },
   /** Additional contact number supplied by the owner. */
   altPhone: "8610511766",
-  /** Rental price per 24 hours, in rupees. */
-  dailyPrice: 2299,
 } as const;
-
-/** Daily price formatted for display, e.g. "₹2,299". */
-export const DAILY_PRICE_LABEL = `₹${BUSINESS.dailyPrice.toLocaleString("en-IN")}`;

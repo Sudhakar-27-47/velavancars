@@ -13,25 +13,23 @@ export function MobileNav({ open, onClose }: { open: boolean; onClose: () => voi
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -12 }}
           transition={{ duration: 0.3, ease: EASE }}
-          className="border-t border-border bg-background/95 backdrop-blur-xl md:hidden"
+          onKeyDown={(event) => {
+            if (event.key === "Escape") onClose();
+          }}
+          className="absolute inset-x-0 top-full max-h-[calc(100svh-5rem)] overflow-y-auto overscroll-contain rounded-b-[1.875rem] border-t border-border bg-background shadow-[var(--shadow-elevate)] xl:hidden"
         >
-          <nav className="flex flex-col gap-1 px-5 py-6" aria-label="Mobile">
-            {navItems.map((item, index) => (
-              <motion.a
+          <nav className="flex flex-col px-5 pt-2 pb-7 sm:px-8" aria-label="Mobile">
+            {navItems.map((item) => (
+              <a
                 key={item.href}
                 href={item.href}
                 onClick={onClose}
-                initial={{ opacity: 0, x: -16 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.06 * index, duration: 0.35, ease: EASE }}
-                className="border-b border-border/60 py-4 font-display text-lg font-semibold tracking-tight uppercase"
+                className="border-b border-border py-3.5 font-display text-lg font-semibold transition-colors hover:text-accent-ink"
               >
                 {item.label}
-              </motion.a>
+              </a>
             ))}
-            <div className="pt-5">
-              <WhatsAppButton size="full" label="WhatsApp" />
-            </div>
+            <WhatsAppButton size="full" label="WhatsApp" className="mt-6" />
           </nav>
         </motion.div>
       ) : null}

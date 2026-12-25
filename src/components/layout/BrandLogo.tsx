@@ -1,5 +1,5 @@
-import logoOnLight from "@/assets/velavan-logo-on-light.webp";
-import logoOnDark from "@/assets/velavan-logo-on-dark.webp";
+import logoOnLight from "@/assets/velavan-logo-on-light-sm.webp";
+import logoOnDark from "@/assets/velavan-logo-on-dark-sm.webp";
 import { BUSINESS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
@@ -19,8 +19,8 @@ export function BrandLogo({
     <img
       src={LOGOS[tone]}
       alt={`${BUSINESS.name} logo`}
-      width={720}
-      height={399}
+      width={320}
+      height={177}
       decoding="async"
       loading={loading}
       className={cn("w-auto object-contain", className)}
